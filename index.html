@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>影視劇本：時代背景設定表</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1d;
+            --card-bg: #2d2d30;
+            --input-bg: #3a3a3e;
+            --accent-color: #c3a16e; /* 電影金 */
+            --word-blue: #2b579a; /* Word 藍 */
+            --text-main: #e1e1e1;
+            --text-sub: #a0a0a0;
+            --font-main: 'Helvetica Neue', Arial, sans-serif;
+            --font-script: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px 20px 100px 20px; /* 底部留白給固定按鈕列 */
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        p.subtitle {
+            color: var(--text-sub);
+            font-size: 0.9rem;
+        }
+
+        .section {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border: 1px solid #333;
+        }
+
+        .section-title {
+            color: var(--accent-color);
+            font-size: 1.2rem;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 10px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #ddd;
+        }
+
+        .helper-text {
+            font-size: 0.8rem;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        input[type="text"], 
+        textarea {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--input-bg);
+            border: 1px solid #444;
+            border-radius: 4px;
+            color: #fff;
+            font-family: var(--font-script); /* 劇本字體感 */
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background-color: #45454a;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 底部浮動按鈕區 */
+        .action-bar {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(26, 26, 29, 0.95);
+            padding: 15px 25px;
+            border-radius: 50px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            border: 1px solid #444;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            width: 90%;
+            max-width: 800px;
+            z-index: 1000;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 按鈕樣式 */
+        .btn-word {
+            background-color: var(--word-blue);
+            color: white;
+        }
+        .btn-word:hover { background-color: #1e3f75; transform: translateY(-2px); }
+
+        .btn-copy {
+            background-color: var(--accent-color);
+            color: #1a1a1d;
+        }
+        .btn-copy:hover { background-color: #d4b078; transform: translateY(-2px); }
+
+        .btn-print {
+            background-color: #e1e1e1;
+            color: #1a1a1d;
+        }
+        .btn-print:hover { background-color: #fff; transform: translateY(-2px); }
+
+        .btn-clear {
+            background-color: transparent;
+            color: var(--text-sub);
+            border: 1px solid var(--text-sub);
+        }
+        .btn-clear:hover { color: #fff; border-color: #fff; }
+
+        /* 新增暫存按鈕樣式 */
+        .btn-save {
+            background-color: #28a745;
+            color: white;
+        }
+        .btn-save:hover { background-color: #218838; transform: translateY(-2px); }
+
+        .btn-load {
+            background-color: #17a2b8;
+            color: white;
+        }
+        .btn-load:hover { background-color: #138496; transform: translateY(-2px); }
+
+        /* 暫存提示樣式 */
+        .save-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(40, 167, 69, 0.9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 4px;
+            z-index: 1001;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .save-toast.show {
+            opacity: 1;
+        }
+
+        /* Print Styles */
+        @media print {
+            body { background-color: #fff; color: #000; padding: 0; }
+            .container { max-width: 100%; }
+            .section { background-color: #fff; box-shadow: none; border: none; border-bottom: 1px solid #ccc; margin-bottom: 20px; page-break-inside: avoid; }
+            input, textarea { border: none; background: transparent; color: #000; padding: 0; resize: none; font-family: 'Times New Roman', serif; font-size: 12pt; }
+            .action-bar { display: none; }
+            h1 { color: #000; }
+            .section-title { color: #000; border-color: #000; font-size: 14pt; }
+            label { color: #333; font-weight: bold; margin-top: 10px; }
+            .helper-text { display: none; }
+            ::placeholder { color: transparent; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 暫存提示框 -->
+    <div class="save-toast" id="saveToast">已自動儲存內容 ✔️</div>
+
+    <div class="container">
+        <header>
+            <h1>WORLD BUILDING BIBLE</h1>
+            <p class="subtitle">影視劇本專用 · 時代背景設定表</p>
+        </header>
+
+        <form id="worldForm">
+            <!-- 1. 基礎時空架構 -->
+            <div class="section" id="sec-1">
+                <div class="section-title">1. 基礎時空架構 (The Setting)</div>
+                <div class="form-group">
+                    <label>劇本名稱 (Project Title)</label>
+                    <input type="text" id="projectTitle" placeholder="例如：長安十二時辰">
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>年份/時代 (Time Period)</label>
+                        <input type="text" id="year" placeholder="例如：1988年">
+                    </div>
+                    <div class="form-group">
+                        <label>地理位置 (Location)</label>
+                        <input type="text" id="location" placeholder="例如：台北林森北路">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>核心一句話 (Logline of the World)</label>
+                    <span class="helper-text">用一句話描述這個世界的狀態。</span>
+                    <textarea id="worldLogline"></textarea>
+                </div>
+            </div>
+
+            <!-- 2. 社會權力與規則 -->
+            <div class="section" id="sec-2">
+                <div class="section-title">2. 社會權力與規則 (Power & Structure)</div>
+                <div class="form-group">
+                    <label>政治體系與執法者 (Political System)</label>
+                    <span class="helper-text">誰掌權？警察/軍隊的角色？</span>
+                    <textarea id="politics"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>階級與貧富差距 (Social Hierarchy)</label>
+                    <textarea id="hierarchy"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>信仰、禁忌與價值觀 (Beliefs & Taboos)</label>
+                    <textarea id="beliefs"></textarea>
+                </div>
+            </div>
+
+            <!-- 3. 美術與視覺風格 -->
+            <div class="section" id="sec-3">
+                <div class="section-title">3. 美術與視覺風格 (Visual Tone)</div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>主色調 (Color Palette)</label>
+                        <input type="text" id="colors">
+                    </div>
+                    <div class="form-group">
+                        <label>光影氛圍 (Lighting)</label>
+                        <input type="text" id="lighting">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>關鍵視覺元素 (Key Visual Elements)</label>
+                    <span class="helper-text">鏡頭中反覆出現的符號。</span>
+                    <textarea id="visuals"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>服裝與造型 (Costume Design)</label>
+                    <textarea id="costumes"></textarea>
+                </div>
+            </div>
+
+            <!-- 4. 生活細節 -->
+            <div class="section" id="sec-4">
+                <div class="section-title">4. 生活細節 (Daily Life & Sensory)</div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>科技/魔法水平 (Tech/Magic Level)</label>
+                        <textarea id="technology"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>食物與娛樂 (Food & Entertainment)</label>
+                        <textarea id="lifestyle"></textarea>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>聽覺與嗅覺氛圍 (Sound & Smell)</label>
+                    <textarea id="sensory"></textarea>
+                </div>
+            </div>
+
+            <!-- 5. 語言與對白風格 -->
+            <div class="section" id="sec-5">
+                <div class="section-title">5. 語言與對白風格 (Dialogue Style)</div>
+                <div class="form-group">
+                    <label>說話方式與俚語 (Slang & Dialect)</label>
+                    <textarea id="language"></textarea>
+                </div>
+            </div>
+        </form>
+
+        <div class="action-bar">
+            <button type="button" class="btn-clear" onclick="clearForm()">清空</button>
+            <button type="button" class="btn-save" onclick="saveToLocalStorage()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                手動儲存
+            </button>
+            <button type="button" class="btn-load" onclick="loadFromLocalStorage()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                還原儲存
+            </button>
+            <button type="button" class="btn-print" onclick="window.print()">列印/PDF</button>
+            <button type="button" class="btn-copy" onclick="copyText()">複製文字</button>
+            <button type="button" class="btn-word" onclick="exportToWord()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                下載 Word
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 自動調整 Textarea 高度
+        const tx = document.getElementsByTagName("textarea");
+        for (let i = 0; i < tx.length; i++) {
+            tx[i].setAttribute("style", "height:" + (tx[i].scrollHeight) + "px;overflow-y:hidden;");
+            tx[i].addEventListener("input", OnInput, false);
+        }
+
+        function OnInput() {
+            this.style.height = "auto";
+            this.style.height = (this.scrollHeight) + "px";
+            // 輸入時自動儲存
+            autoSaveToLocalStorage();
+        }
+
+        // 獲取所有填寫資料並格式化
+        function getFormattedData(forWord = false) {
+            const title = document.getElementById('projectTitle').value || '世界觀設定表';
+            let content = "";
+            
+            if (forWord) {
+                content += `<h1 style="text-align:center; color:#2b579a;">${title}</h1><p style="text-align:center;">影視劇本時代背景設定</p><hr/>`;
+            } else {
+                content += `【${title}】\n\n`;
+            }
+
+            const sections = document.querySelectorAll('.section');
+            
+            sections.forEach(section => {
+                const secTitle = section.querySelector('.section-title').innerText;
+                if (forWord) {
+                    content += `<h2 style="background-color:#eee; padding:5px; border-left:5px solid #2b579a; margin-top:20px;">${secTitle}</h2>`;
+                } else {
+                    content += `\n[ ${secTitle} ]\n`;
+                }
+
+                const inputs = section.querySelectorAll('input, textarea');
+                inputs.forEach(input => {
+                    let val = input.value.trim();
+                    if (val === "") val = "(未填寫)";
+                    
+                    // 取得 Label 文字
+                    let labelText = "";
+                    const parent = input.parentElement;
+                    const labelEl = parent.querySelector('label');
+                    if(labelEl) labelText = labelEl.innerText;
+
+                    if (forWord) {
+                        // 處理換行符號為 Word 的 <br>
+                        const formattedVal = val.replace(/\n/g, "<br/>");
+                        content += `<p><strong>${labelText}：</strong><br/><span style="color:#333;">${formattedVal}</span></p>`;
+                    } else {
+                        content += `> ${labelText}：\n${val}\n\n`;
+                    }
+                });
+            });
+            
+            return { title, content };
+        }
+
+        // 複製純文字
+        function copyText() {
+            const data = getFormattedData(false);
+            navigator.clipboard.writeText(data.content).then(() => {
+                alert('內容已複製到剪貼簿！');
+            }).catch(err => {
+                alert('複製失敗，請手動選取。');
+            });
+        }
+
+        // 導出 Word 功能
+        function exportToWord() {
+            const data = getFormattedData(true);
+            
+            // 構建適合 Word 讀取的 HTML 結構
+            // 使用 xmlns 指定 Office 命名空間，確保 Word 能正確解析
+            const preHtml = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export HTML to Word Document with JavaScript</title><style>body{font-family:'Microsoft JhengHei', sans-serif; line-height:1.5;}</style></head><body>";
+            const postHtml = "</body></html>";
+            
+            const html = preHtml + data.content + postHtml;
+
+            // 建立 Blob 物件
+            const blob = new Blob(['\ufeff', html], {
+                type: 'application/msword'
+            });
+            
+            // 建立下載連結
+            const url = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(html);
+            
+            // 建立暫時的下載元件並觸發點擊
+            const downloadLink = document.createElement("a");
+            document.body.appendChild(downloadLink);
+            
+            if(navigator.msSaveOrOpenBlob ){
+                navigator.msSaveOrOpenBlob(blob, data.title + ".doc");
+            } else {
+                downloadLink.href = url;
+                downloadLink.download = data.title + ".doc";
+                downloadLink.click();
+            }
+            
+            document.body.removeChild(downloadLink);
+        }
+
+        function clearForm() {
+            if(confirm("確定要清空所有內容嗎？無法復原喔。")) {
+                document.getElementById("worldForm").reset();
+                // 重置 textarea 高度
+                const tx = document.getElementsByTagName("textarea");
+                for (let i = 0; i < tx.length; i++) {
+                    tx[i].style.height = "auto";
+                }
+                // 清空後也清除儲存
+                localStorage.removeItem('scriptWorldSetting');
+                showToast("已清空儲存內容");
+            }
+        }
+
+        // ========== 新增暫存功能 ==========
+        // 顯示提示框
+        function showToast(message) {
+            const toast = document.getElementById('saveToast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // 手動儲存到 localStorage
+        function saveToLocalStorage() {
+            const formData = {};
+            // 獲取所有輸入框的值
+            const allInputs = document.querySelectorAll('input[type="text"], textarea');
+            allInputs.forEach(input => {
+                formData[input.id] = input.value;
+            });
+            
+            // 儲存到本地儲存
+            localStorage.setItem('scriptWorldSetting', JSON.stringify(formData));
+            showToast("已手動儲存內容 ✔️");
+        }
+
+        // 自動儲存（輸入時觸發，延遲執行避免過度儲存）
+        let autoSaveTimer;
+        function autoSaveToLocalStorage() {
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => {
+                const formData = {};
+                const allInputs = document.querySelectorAll('input[type="text"], textarea');
+                allInputs.forEach(input => {
+                    formData[input.id] = input.value;
+                });
+                localStorage.setItem('scriptWorldSetting', JSON.stringify(formData));
+                showToast("已自動儲存內容 ✔️");
+            }, 1000); // 輸入停止 1 秒後儲存
+        }
+
+        // 從 localStorage 還原資料
+        function loadFromLocalStorage() {
+            const savedData = localStorage.getItem('scriptWorldSetting');
+            if (!savedData) {
+                alert("沒有找到儲存的內容！");
+                return;
+            }
+            
+            const formData = JSON.parse(savedData);
+            // 還原所有輸入框的值
+            const allInputs = document.querySelectorAll('input[type="text"], textarea');
+            allInputs.forEach(input => {
+                if (formData[input.id] !== undefined) {
+                    input.value = formData[input.id];
+                    // 重新調整 textarea 高度
+                    if (input.tagName === 'TEXTAREA') {
+                        input.style.height = "auto";
+                        input.style.height = (input.scrollHeight) + "px";
+                    }
+                }
+            });
+            
+            showToast("已還原儲存的內容 ✔️");
+        }
+
+        // 頁面載入時自動還原儲存的資料
+        window.addEventListener('load', () => {
+            const savedData = localStorage.getItem('scriptWorldSetting');
+            if (savedData) {
+                const formData = JSON.parse(savedData);
+                const allInputs = document.querySelectorAll('input[type="text"], textarea');
+                allInputs.forEach(input => {
+                    if (formData[input.id] !== undefined) {
+                        input.value = formData[input.id];
+                        if (input.tagName === 'TEXTAREA') {
+                            input.style.height = "auto";
+                            input.style.height = (input.scrollHeight) + "px";
+                        }
+                    }
+                });
+            }
+        });
+        // ========== 暫存功能結束 ==========
+    </script>
+</body>
+</html>
